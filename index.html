@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chaldean Numerology Name Compatibility Calculator – Free</title>
+<meta name="description" content="Free Chaldean numerology name compatibility calculator. Compare two names, with optional dates of birth, and see every step of the score.">
+<style>
+:root{--bg:#120a2a;--card:#1e1341;--line:#3b2b6e;--tx:#f3efff;--mut:#b4a8da;--cy:#3fe0f0;--pk:#ff5cab;--gd:#ffcc4d;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% -10%,#3a1b72,var(--bg) 60%) var(--bg);color:var(--tx);font:16px/1.5 system-ui,sans-serif}
+main{max-width:520px;margin:auto;padding:20px 14px 40px}h1{font:700 1.7rem/1.2 Georgia,serif;text-align:center;margin:8px 0}h2{font-size:1rem;margin:0 0 10px;color:var(--gd)}
+.sub,.mut{color:var(--mut);font-size:.88rem}.sub{text-align:center;margin:0 0 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body><main>
+<div class="orb" aria-hidden="true">✦</div><h1>Chaldean Name Compatibility</h1><p class="sub">Every letter, sum and weight shown</p>
+<style>label{display:block;font-size:.85rem;color:var(--mut);margin:8px 0 4px}input{width:100%;min-width:0;min-height:46px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:#150c31;color:var(--tx);font-size:16px}input:focus-visible,summary:focus-visible{outline:2px solid var(--cy)}</style>
+<section class="card"><h2>Person 1</h2><label for="n1">Full name (English letters)</label><input id="n1" autocomplete="off"><label for="d1">Date of birth (optional)</label><input id="d1" type="date"></section>
+<section class="card"><h2 style="color:var(--pk)">Person 2</h2><label for="n2">Full name (English letters)</label><input id="n2" autocomplete="off"><label for="d2">Date of birth (optional)</label><input id="d2" type="date"></section>
+<style>.ring{width:150px;height:150px;border-radius:50%;margin:4px auto 10px;display:grid;place-items:center;background:conic-gradient(var(--c) calc(var(--p)*1%),var(--line) 0)}.ring div{width:122px;height:122px;border-radius:50%;background:var(--card);display:grid;place-content:center;text-align:center;font-size:2rem;font-weight:700}.tiles{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}.t{background:#150c31;border:1px solid var(--line);border-radius:10px;padding:4px 0;width:34px;text-align:center;font-weight:700}.t small{display:block;color:var(--cy)}.gap{width:8px}table{width:100%;border-collapse:collapse;font-size:.88rem}td,th{border-bottom:1px solid var(--line);padding:7px 4px;text-align:left}.center{text-align:center}</style>
+<div id="out" aria-live="polite"></div>
+<style>details summary{cursor:pointer;font-weight:600;min-height:32px}#mx{font-size:.75rem}#mx td,#mx th{text-align:center;padding:4px 0}</style>
+<details class="card"><summary>Method and tables</summary>
+<p class="mut"><b>Letter values</b><br>1: A I J Q Y · 2: B K R · 3: C G L S · 4: D M T<br>5: E H N X · 6: U V W · 7: O Z · 8: F P<br>No letter is given 9.</p>
+<p class="mut"><b>Name number:</b> add all letters (compound), then add digits until one remains.<br><b>Birth number:</b> the day of birth, reduced.<br><b>Destiny number:</b> all digits of the date, reduced.</p>
+<p class="mut"><b>Pair scores</b> (F friendly 85, N neutral 60, C challenging 35, same number 90, except 4–4 and 8–8 which are 60). This table is the app's own convention; numerology schools differ.</p>
+<table id="mx"></table>
+<p class="mut">For reflection and fun. Numerology has no scientific evidence behind it.</p></details>
+</main>
+<script>
+const V={};"AIJQY BKR CGLS DMT EHNX UVW OZ FP".split(" ").forEach((g,i)=>[...g].forEach(c=>V[c]=i+1));
+const F="12 13 15 19 23 27 35 36 39 46 47 56 69".split(" "),C="16 18 28 29 38 48 49 89".split(" ");
+const $=i=>document.getElementById(i);
+const score=(a,b)=>{const k=a<b?""+a+b:""+b+a;return a===b?(a===4||a===8?60:90):F.includes(k)?85:C.includes(k)?35:60};
+const word=s=>s>=80?"Friendly":s>=55?"Neutral":"Challenging";
+function reduce(n){const steps=[n];while(n>9){n=[...""+n].reduce((a,d)=>a+ +d,0);steps.push(n)}return{n,path:steps.join(" → ")}}
+function person(i){
+ const raw=$("n"+i).value,words=raw.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase().split(/\s+/).map(w=>[...w].filter(c=>V[c])).filter(w=>w.length);
+ if(!words.length)return null;
+ const sums=words.map(w=>w.reduce((a,c)=>a+V[c],0)),total=sums.reduce((a,b)=>a+b,0);
+ const p={words,sums,total,name:reduce(total),skipped:/[^\p{Script=Latin}\s.'\-\p{M}]/u.test(raw)};
+ const d=$("d"+i).value;
+ if(d){p.birth=reduce(+d.slice(8));const digits=[...d.replace(/-/g,"")];p.dsum=digits.join("+");p.destiny=reduce(digits.reduce((a,x)=>a+ +x,0))}
+ return p}
+function breakdown(p,i){
+ return `<section class="card"><h2>Person ${i}: name number ${p.name.n}</h2><div class="tiles">${p.words.map(w=>w.map(c=>`<span class="t">${c}<small>${V[c]}</small></span>`).join("")).join('<span class="gap"></span>')}</div>
+ <div class="mut">${p.words.length>1?"Words: "+p.sums.join(" + ")+" = "+p.total+"<br>":""}Compound ${p.name.path}</div>
+ ${p.birth?`<div class="mut">Birth number: ${p.birth.path}<br>Destiny: ${p.dsum} = ${p.destiny.path}<br>Name with own destiny: ${word(score(p.name.n,p.destiny.n))} (not counted in the score)</div>`:""}
+ ${p.skipped?'<div style="color:var(--gd)">Some characters were skipped. Use English letters.</div>':""}</section>`}
+function render(){$("out").className=person(1)&&person(2)?"show":"";
+ const a=person(1),b=person(2),o=$("out");
+ if(!a||!b){o.innerHTML='<p class="sub">Enter both names to see the result.</p>';return}
+ const both=a.birth&&b.birth;
+ const rows=both?[["Name","name",40],["Birth","birth",30],["Destiny","destiny",30]]:[["Name","name",100]];
+ let total=0;const tr=rows.map(([l,k,w])=>{const s=score(a[k].n,b[k].n);total+=s*w;return`<tr><td>${l}</td><td>${a[k].n} & ${b[k].n}</td><td>${s} ${word(s)}</td><td>${w}%</td></tr>`}).join("");
+ const t=Math.round(total/100),col=t>=75?"var(--cy)":t>=55?"var(--gd)":"var(--pk)";
+ const sum=rows.map(([,k,w])=>`${score(a[k].n,b[k].n)}×${w}%`).join(" + ");
+ o.innerHTML=`<section class="card center"><div class="ring" style="--p:${t};--c:${col}"><div>${t}%</div></div><b>${t>=75?"Strong harmony":t>=55?"Balanced":"Needs understanding"}</b>
+ <p class="mut">${both?"Names and dates of birth":"Names only"+(a.birth||b.birth?". Add the other date of birth to include dates.":"")}</p>
+ <table><tr><th>Number</th><th>Pair</th><th>Score</th><th>Weight</th></tr>${tr}</table><p class="mut">${sum} = ${t}%</p></section>`+breakdown(a,1)+breakdown(b,2)}
+$("mx").innerHTML="<tr><th></th>"+[1,2,3,4,5,6,7,8,9].map(n=>`<th>${n}</th>`).join("")+"</tr>"+[1,2,3,4,5,6,7,8,9].map(r=>`<tr><th>${r}</th>`+[1,2,3,4,5,6,7,8,9].map(c=>`<td>${r===c?score(r,c):word(score(r,c))[0]}</td>`).join("")+"</tr>").join("");
+addEventListener("input",render);render();
+</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Poppins:wght@400;600;700&display=swap">
+<style>
+body{font-family:Poppins,system-ui,sans-serif;background:radial-gradient(circle at 10% 8%,#5b21b655,transparent 45%),radial-gradient(circle at 95% 35%,#db277744,transparent 40%),radial-gradient(circle at 20% 90%,#0891b244,transparent 45%),#0d0722;min-height:100vh}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.5;background-image:radial-gradient(1px 1px at 20px 30px,#fff,transparent),radial-gradient(1.5px 1.5px at 90px 120px,#ffcc4d,transparent),radial-gradient(1px 1px at 160px 70px,#3fe0f0,transparent);background-size:200px 180px}
+main{position:relative}
+.orb{width:76px;height:76px;margin:0 auto;border-radius:50%;display:grid;place-items:center;font-size:2.3rem;color:#fff;background:linear-gradient(135deg,#7c3aed,#ff5cab);box-shadow:0 0 30px #ff5cab88}
+h1{font-family:Cinzel,Georgia,serif;font-size:1.9rem;background:linear-gradient(90deg,#3fe0f0,#ffcc4d,#ff5cab);-webkit-background-clip:text;background-clip:text;color:transparent;margin-top:14px}
+.card{background:linear-gradient(160deg,#2a1a5ae6,#170e36e6);border-color:#7c5cd655;border-radius:22px;box-shadow:0 10px 30px #0006,inset 0 1px #ffffff14}
+section.card:has(#n1){border-top:3px solid var(--cy)}section.card:has(#n2){border-top:3px solid var(--pk)}
+h2{font-size:1.05rem}section.card:has(#n1) h2{color:var(--cy)}
+input{border-radius:14px;background:#0d0724cc;transition:border-color .2s,box-shadow .2s}input:focus{border-color:var(--cy);box-shadow:0 0 0 3px #3fe0f033}
+.ring{width:180px;height:180px;box-shadow:0 0 40px #7c3aed88}.ring div{width:148px;height:148px;font-size:2.6rem;background:#1a1040}
+.center b{font:700 1.35rem Cinzel,Georgia,serif;color:var(--gd)}
+.t{width:38px;padding:5px 0;border-radius:12px;background:linear-gradient(180deg,#3b2380,#1b1040)}
+th{color:var(--mut);font-weight:600}
+#out.show{animation:up .5s ease}@keyframes up{from{opacity:0;transform:translateY(14px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</body></html>
